@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Source {
+  id          String     @id @default(cuid())
+  name        String
+  slug        String     @unique
+  baseUrl     String
+  description String
+  chunks      DocChunk[]
+}
+
+model DocChunk {
+  id         String   @id @default(cuid())
+  sourceId   String
+  source     Source   @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  url        String
+  title      String
+  section    String
+  chunkIndex Int
+  content    String
+  tokens     Int
+  embedding  String
+  createdAt  DateTime @default(now())
+
+  @@index([sourceId])
+}
+
+model Conversation {
+  id        String     @id @default(cuid())
+  title     String     @default("New incident")
+  createdAt DateTime   @default(now())
+  messages  Message[]
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role           String
+  content        String
+  mode           String?
+  citations      String?
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId])
+}
