@@ -83,5 +83,12 @@
   },
   "trustedDependencies": [
     "onnxruntime-node"
-  ]
+  ],
+  "allowScripts": {
+    "onnxruntime-node": true,
+    "@prisma/client": true,
+    "@prisma/engines": true,
+    "prisma": true,
+    "protobufjs": true
+  }
 }
