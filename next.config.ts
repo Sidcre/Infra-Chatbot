@@ -1,23 +1,27 @@
+
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: false,
+
   typescript: {
-    // template UI components carry a few non-fatal type warnings
+    // Ignore non-fatal template UI type errors.
     ignoreBuildErrors: true,
   },
-  // Native-module packages bundled so the ONNX embedding model
-  // (all-MiniLM-L6-v2) can load at runtime in the RAG pipeline.
-  // Use outputFileTracing to ensure native binaries are included in deployment.
-  serverExternalPackages: [],
+
+  // Keep Hugging Face and ONNX Runtime as external Node.js packages.
+  serverExternalPackages: [
+    "@huggingface/transformers",
+    "onnxruntime-node",
+    "onnxruntime-common",
+  ],
+
+  // Include ONNX Runtime dependencies in the Vercel serverless function.
   outputFileTracingIncludes: {
     "/api/chat": [
-      "./node_modules/onnxruntime-node/**/*",
       "./node_modules/@huggingface/transformers/**/*",
-    ],
-    "/api": [
       "./node_modules/onnxruntime-node/**/*",
-      "./node_modules/@huggingface/transformers/**/*",
+      "./node_modules/onnxruntime-common/**/*",
     ],
   },
 };
