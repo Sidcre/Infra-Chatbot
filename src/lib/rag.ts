@@ -23,27 +23,15 @@ const globalForRag = globalThis as unknown as {
 async function getEmbedder(): Promise<(t: string, o?: any) => Promise<any>> {
   if (globalForRag.__embedder) return globalForRag.__embedder;
   const { pipeline, env } = await import('@huggingface/transformers');
-  
   // On Vercel the FS is read-only except /tmp — keep the model cache there.
-  // Also handle other serverless environments (AWS Lambda, etc.)
-  const isServerless = process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.NETLIFY;
-  if (isServerless) {
+  if (process.env.VERCEL) {
     try {
       env.cacheDir = '/tmp/hf-cache';
     } catch {
       /* older versions expose no setter — default then */
     }
   }
-  
-  // Allow remote models to be loaded (required for serverless)
-  env.allowLocalModels = false;
-  env.allowRemoteModels = true;
-  
-  const extractor = await pipeline('feature-extraction', EMBED_MODEL, { 
-    dtype: 'q8',
-    // Use quantized model for smaller size and faster loading
-    quantized: true 
-  });
+  const extractor = await pipeline('feature-extraction', EMBED_MODEL, { dtype: 'q8' });
   globalForRag.__embedder = extractor;
   return extractor;
 }
